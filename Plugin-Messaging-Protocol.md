@@ -47,34 +47,34 @@ InteractiveChat communicates by sending packets through plugin messaging to tran
   </tr>
   <tr>
     <td rowspan="6">1</td>
-    <td>IsPresent</td>
+    <td>Is Present</td>
     <td>Boolean</td>
     <td>If the ItemStack is not null</td>
   </tr>
   <tr>
     <td>Material</td>
     <td>Optional String</td>
-    <td>The ItemStack's material encoded as a String using <a href="https://github.com/CryptoMorin/XSeries" target="_blank" rel="noopener noreferrer">XMaterial</a>, only if IsPresent is true</td>
+    <td>The ItemStack's material encoded as a String using <a href="https://github.com/CryptoMorin/XSeries" target="_blank" rel="noopener noreferrer">XMaterial</a>, only if Is Present is true</td>
   </tr>
   <tr>
     <td>Amount</td>
     <td>Optional Int</td>
-    <td>The size of the ItemStack, only if IsPresent is true</td>
+    <td>The size of the ItemStack, only if Is Present is true</td>
   </tr>
   <tr>
-    <td>IsDamagable</td>
+    <td>Is Damagable</td>
     <td>Optional Boolean</td>
-    <td>If the ItemStack is damable, only if IsPresent is true</td>
+    <td>If the ItemStack is damable, only if Is Present is true</td>
   </tr>
   <tr>
     <td>Durability</td>
     <td>Optional Int</td>
-    <td>The ItemStack's durability, only if IsPresent is true and IsDamagable is true</td>
+    <td>The ItemStack's durability, only if Is Present is true and Is Damagable is true</td>
   </tr>
   <tr>
     <td>NBT</td>
     <td>Optional String</td>
-    <td>The ItemStack's NBT tag encoded as Mojangson, only if IsPresent is true</td>
+    <td>The ItemStack's NBT tag encoded as Mojangson, only if Is Present is true</td>
   </tr>
 </tbody>
 </table>
