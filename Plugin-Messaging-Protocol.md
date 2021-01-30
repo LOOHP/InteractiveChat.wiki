@@ -15,6 +15,7 @@ InteractiveChat communicates by sending packets through plugin messaging to tran
 |UUID|16|A [UUID](http://en.wikipedia.org/wiki/Universally_unique_identifier)|Encoded as an unsigned 128-bit integer (or two unsigned 64-bit integers: the most significant 64 bits and then the least significant 64 bits)|
 |Optional X|0 or size of X|A field of type X, or nothing|Whether or not the field is present must be known from the context.|
 |Array of X|Count times size of X|Zero or more fields of type X|The count must be known from the context.|
+|Byte Array|Varies|Depends on context|This is just a sequence of zero or more bytes, its meaning should be explained somewhere else, e.g. in the packet description.|
 
 \
 **ItemStack**
@@ -78,3 +79,223 @@ InteractiveChat communicates by sending packets through plugin messaging to tran
   </tr>
 </tbody>
 </table>
+
+\
+**Inventory**
+<table>
+<thead>
+  <tr>
+    <th colspan="3">Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td colspan="3">Encoding Format</td>
+    <td>Byte</td>
+    <td>Determine which Inventory encoding scheme is used below</td>
+  </tr>
+  <tr>
+    <td colspan="3">Has Title</td>
+    <td>Boolean</td>
+    <td>Whether the Inventory has a title</td>
+  </tr>
+  <tr>
+    <td colspan="3">Title</td>
+    <td>Optional String</td>
+    <td>Only if Has Title is true</td>
+  </tr>
+  <tr>
+    <td rowspan="4">Inventory</td>
+    <td><center><b>Encoding Format</b></center></td>
+    <td><center><b>Field Name</b></center></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>0</td>
+    <td>Inventory</td>
+    <td>String</td>
+    <td>Inventory encoded as a base64 String, see below</td>
+  </tr>
+  <tr>
+    <td rowspan="2">1</td>
+    <td>Size</td>
+    <td>Int</td>
+    <td>The size of the Inventory</td>
+  </tr>
+  <tr>
+    <td>Contents</td>
+    <td>Array of ItemStack</td>
+    <td>One ItemStack for each slot in Size</td>
+  </tr>
+</tbody>
+</table>
+
+\
+**Example on encoding and decoding a Inventory Base64 Hash**
+```java
+public static String toBase64(Inventory inventory) throws IllegalStateException {
+    try {
+	ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+	BukkitObjectOutputStream dataOutput = new BukkitObjectOutputStream(outputStream);
+	     
+	// Write the size of the inventory
+	dataOutput.writeInt(inventory.getSize());
+	    
+	// Save every element in the list
+	for (int i = 0; i < inventory.getSize(); i++) {
+	    dataOutput.writeObject(inventory.getItem(i));
+	}
+	        
+	// Serialize that array
+        dataOutput.close();
+        return Base64Coder.encodeLines(outputStream.toByteArray());
+    } catch (Exception e) {
+        throw new IllegalStateException("Unable to save item stacks.", e);
+    }
+}
+	    
+public static Inventory fromBase64(String data, String title) throws IOException {
+    try {
+	ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64Coder.decodeLines(data)); 
+        BukkitObjectInputStream dataInput = new BukkitObjectInputStream(inputStream);
+	Inventory inventory = null;
+	if (title == null || title.equals("")) {
+	    inventory = Bukkit.getServer().createInventory(null, dataInput.readInt());
+	} else {
+	    inventory = Bukkit.getServer().createInventory(null, dataInput.readInt(), title);
+	}
+	// Read the serialized inventory
+	for (int i = 0; i < inventory.getSize(); i++) {
+	    inventory.setItem(i, (ItemStack) dataInput.readObject());
+	}
+	    
+	dataInput.close();
+	return inventory;
+    } catch (ClassNotFoundException e) {
+        throw new IOException("Unable to decode class type.", e);
+    }
+}
+```
+
+***
+
+### Packet
+Due to plugin messaging packets having a limit of 32767 bytes, packets are compressed and then split into chunks.
+
+\
+**Format**
+|Field Name|Field Type|Notes|
+|---|---|---|
+|Packet Number|Int|A randomly generated Integer for each packet (Same for each chunk of the same packet)|
+|Packet ID|Byte||
+|Is Last Chunk|Boolean|Whether this chunk is the last chunk sent for this packet|
+|Data|Byte Array|Depends on the packet ID, see the sections below|
+
+**Compression**
+```java
+public static byte[] compress(byte[] data) throws IOException {
+    Deflater deflater = new Deflater();
+    deflater.setInput(data);
+    deflater.setLevel(Deflater.BEST_SPEED);
+    ByteArrayOutputStream outputStream = new ByteArrayOutputStream(data.length);
+    deflater.finish();
+    byte[] buffer = new byte[1024];
+    while (!deflater.finished()) {
+    	int count = deflater.deflate(buffer); // returns the generated code... index
+    	outputStream.write(buffer, 0, count);
+    }
+    outputStream.close();
+    byte[] output = outputStream.toByteArray();
+    return output;
+}
+
+public static byte[] decompress(byte[] data) throws IOException, DataFormatException {
+    Inflater inflater = new Inflater();
+    inflater.setInput(data);
+    ByteArrayOutputStream outputStream = new ByteArrayOutputStream(data.length);
+    byte[] buffer = new byte[1024];
+    while (!inflater.finished()) {
+    	int count = inflater.inflate(buffer);
+    	outputStream.write(buffer, 0, count);
+    }
+    outputStream.close();
+    byte[] output = outputStream.toByteArray();
+    return output;
+}
+```
+
+***
+### Proxy to Backend
+**Player List Data**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th colspan="2">Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="4">0x00</td>
+    <td rowspan="4">Backend</td>
+    <td colspan="2">Size</td>
+    <td>Int</td>
+    <td>The amount of players in the following array</td>
+  </tr>
+  <tr>
+    <td rowspan="3">Array</td>
+    <td>Server</td>
+    <td>String</td>
+    <td>The name of the server in which the player is connected</td>
+  </tr>
+  <tr>
+    <td>UUID</td>
+    <td>UUID</td>
+    <td>The player's UUID</td>
+  </tr>
+  <tr>
+    <td>Display Name</td>
+    <td>String</td>
+    <td>The player's display name</td>
+  </tr>
+</tbody>
+</table>
+
+**Ping and Encoding Formats**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th>Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="3">0x01</td>
+    <td rowspan="3">Backend</td>
+    <td>Delay</td>
+    <td>Int</td>
+    <td>The expected latency of the network</td>
+  </tr>
+  <tr>
+    <td>ItemStack Encoding Format</td>
+    <td>Short</td>
+    <td>The format which should be used in upcoming packets</td>
+  </tr>
+  <tr>
+    <td>Inventory Encoding Format</td>
+    <td>Short</td>
+    <td>The format which should be used in upcoming packets</td>
+  </tr>
+</tbody>
+</table>
+
