@@ -299,3 +299,226 @@ public static byte[] decompress(byte[] data) throws IOException, DataFormatExcep
 </tbody>
 </table>
 
+### Backend to Backend through Proxy
+**Forward Mention Player Pair**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th>Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="2">0x02</td>
+    <td rowspan="2">Backend through Proxy</td>
+    <td>Sender</td>
+    <td>UUID</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Receiver</td>
+    <td>UUID</td>
+    <td></td>
+  </tr>
+</tbody>
+</table>
+
+**Forward Player Equipment**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th>Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="3">0x03</td>
+    <td rowspan="3">Backend through Proxy</td>
+    <td>Player</td>
+    <td>UUID</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Size</td>
+    <td>Byte</td>
+    <td>The size of the following array</td>
+  </tr>
+  <tr>
+    <td>Array of ItemStack</td>
+    <td>ItemStack</td>
+    <td>The player's equipment. 0: Helmet, 1: Chestplate, 2: Leggings, 3: Boots, 4: Mainhand, 5: Offhand (If offhand is present)</td>
+  </tr>
+</tbody>
+</table>
+
+**Forward Player Inventory**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th>Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="3">0x04</td>
+    <td rowspan="3">Backend through Proxy</td>
+    <td>Player</td>
+    <td>UUID</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Inventory Type</td>
+    <td>Byte</td>
+    <td>0: Player Inventory, 1: Player Enderchest</td>
+  </tr>
+  <tr>
+    <td>Inventory</td>
+    <td>Inventory</td>
+    <td></td>
+  </tr>
+</tbody>
+</table>
+
+**Forward Player Placeholders**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th colspan="2">Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="4">0x05</td>
+    <td rowspan="4">Backend through Proxy</td>
+    <td colspan="2">Player</td>
+    <td>UUID</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td colspan="2">Size</td>
+    <td>Int</td>
+    <td>The size of the following array</td>
+  </tr>
+  <tr>
+    <td rowspan="2">Array</td>
+    <td>Placeholder</td>
+    <td>String</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Replace Text</td>
+    <td>String</td>
+    <td></td>
+  </tr>
+</tbody>
+</table>
+
+**Add Message Player Pair**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th colspan="2">Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="2">0x06</td>
+    <td rowspan="2">Backend through Proxy</td>
+    <td colspan="2">Message</td>
+    <td>String</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td colspan="2">Player</td>
+    <td>UUID</td>
+    <td></td>
+  </tr>
+</tbody>
+</table>
+
+**Add Player Command Match**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th>Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="3">0x07</td>
+    <td rowspan="3">Backend through Proxy</td>
+    <td>Player</td>
+    <td>UUID</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Placeholder</td>
+    <td>String</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>UUID Match</td>
+    <td>String</td>
+    <td></td>
+  </tr>
+</tbody>
+</table>
+
+**Respond Processed Message**
+<table>
+<thead>
+  <tr>
+    <th>Packet ID</th>
+    <th>Bound To</th>
+    <th>Field Name</th>
+    <th>Field Type</th>
+    <th>Notes</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="2">0x08</td>
+    <td rowspan="2">Backend through Proxy</td>
+    <td>Player</td>
+    <td>UUID</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Chat Component</td>
+    <td>String</td>
+    <td>The chat component as json</td>
+  </tr>
+</tbody>
+</table>
+
+
+**Reload Bungeecord InteractiveChat Config**
+|Packet ID|Bound To|Field Name|Field Type|Notes|
+|---|---|---|---|---|
+|0x09|Backend through Proxy|*(No Fields)*|||
+
+**WIP**
