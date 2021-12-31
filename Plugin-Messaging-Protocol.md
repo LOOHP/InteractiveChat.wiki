@@ -1,3 +1,5 @@
+# WORK IN PROGRESS
+
 ## Definitions
 InteractiveChat communicates by sending packets through plugin messaging to transfer data between backend servers and the proxy. A packet is a sequence of bytes sent over using plugin messaging. The meaning of a packet depends on its packet ID.
 
